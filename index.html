@@ -11,7 +11,6 @@
     data.js         – data pozemků a budov pro mapu (polygony + atributy, formát GeoJSON)
     mapa.jpg        – podkladový obrázek mapy (2 048 × 2 048 px = 2 048 × 2 048 m)
     hlavicka.jpg    – obrázek v pozadí záhlaví
-    logo2.png       – logo The Sims 3 v záhlaví
     simove.webp     – obrázek simíků v části Informace
     nahledy/        – náhledy pozemků ze hry (zobrazují se v kartě po kliknutí)
     simici/         – portréty obyvatel (zobrazují se v kartě domu)
@@ -776,7 +775,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 /* ---- konec stylů knihovny Leaflet ---- */
 
 /* --------------------------------------------------------------------------
-   4) ZÁHLAVÍ – logo, nadpis „Sunset Valley“, podnadpis, řádek s údaji
+   4) ZÁHLAVÍ – nadpis „Sunset Valley“, podnadpis, řádek s údaji
    -------------------------------------------------------------------------- */
 header{padding-block:44px 30px}
 .hero{position:relative;isolation:isolate;overflow:hidden}
@@ -787,8 +786,7 @@ header{padding-block:44px 30px}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 82%,transparent) 0%,color-mix(in srgb,var(--bg) 55%,transparent) 55%,color-mix(in srgb,var(--bg) 20%,transparent) 100%)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hero::before{opacity:.35}}
 :root[data-theme="dark"] .hero::before{opacity:.35}
-.brand{display:flex;align-items:center;gap:18px;flex-wrap:wrap}   /* logo + nadpis vedle sebe */
-.mark{height:clamp(84px,11vw,118px);width:auto;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.18))}  /* logo */
+.brand{display:flex;align-items:center;gap:18px;flex-wrap:wrap}   /* nadpis (logo hry je odstraněné kvůli pravidlům EA) */
 /* hlavní nadpis ve stylu loga Sims: bílé písmo, modrý obrys, stín */
 h1{font-family:"Lilita One",var(--display);font-weight:400;font-size:clamp(2.6rem,6vw,4.3rem);line-height:1;margin:0;letter-spacing:.01em;color:#ffffff;-webkit-text-stroke:.09em #1b4f9e;paint-order:stroke fill;text-shadow:0 .06em 0 #123a78,0 .12em .25em rgba(0,0,0,.25);text-wrap:balance}
 h1 span{color:#8fd33a}   /* slovo „Valley“ zeleně */
@@ -1008,10 +1006,9 @@ main{display:flex;flex-direction:column;gap:10px;padding-block:6px 0}
 }
 /* telefony */
 @media (max-width:700px){
-  /* záhlaví menší, logo vedle nadpisu */
+  /* záhlaví menší */
   header{padding-block:22px 16px}
   .brand{gap:12px;flex-wrap:nowrap}
-  .mark{height:64px}
   h1{font-size:clamp(2rem,10vw,2.6rem)}
   .sub{font-size:.95rem}
   .meta{font-size:.68rem;margin-top:8px}
@@ -1051,7 +1048,6 @@ main{display:flex;flex-direction:column;gap:10px;padding-block:6px 0}
 }
 /* velmi malé telefony */
 @media (max-width:380px){
-  .mark{height:52px}
   .stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .stats dt{font-size:.72rem}
 }
@@ -1060,12 +1056,11 @@ main{display:flex;flex-direction:column;gap:10px;padding-block:6px 0}
 <body>
 
 <!-- ======================================================================
-     ZÁHLAVÍ – logo, nadpis, podnadpis a řádek s údaji
+     ZÁHLAVÍ – nadpis, podnadpis a řádek s údaji
      (obrázek v pozadí se nastavuje v CSS, blok 4: .hero::before)
      ====================================================================== -->
 <header class="hero"><div class="wrap">
   <div class="brand">
-    <img class="mark" src="logo2.png" alt="The Sims 3">
     <div>
       <h1>Sunset <span>Valley</span></h1>
       <p class="sub">Interaktivní mapa města ze hry The Sims 3.</p>
