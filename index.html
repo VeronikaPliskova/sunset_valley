@@ -786,6 +786,14 @@ header{padding-block:44px 30px}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 82%,transparent) 0%,color-mix(in srgb,var(--bg) 55%,transparent) 55%,color-mix(in srgb,var(--bg) 20%,transparent) 100%)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hero::before{opacity:.35}}
 :root[data-theme="dark"] .hero::before{opacity:.35}
+.hero .wrap{position:relative}
+/* přepínač jazyka vpravo nahoře v záhlaví */
+.lang-sw{position:absolute;top:-26px;right:max(16px,env(safe-area-inset-right,0px));display:flex;padding:3px;gap:2px;border-radius:99px;background:color-mix(in srgb,var(--bg) 85%,transparent);border:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.lang-sw button{border:0;background:none;color:var(--fg);font:inherit;font-weight:700;font-size:.82rem;letter-spacing:.04em;padding:6px 12px;min-width:44px;min-height:32px;border-radius:99px;cursor:pointer}
+.lang-sw button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.lang-sw button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* v angličtině je celá patička přeložená, anglická věta navíc se schová */
+html[lang="en"] .foot p[lang="en"]{display:none}
 .brand{display:flex;align-items:center;gap:18px;flex-wrap:wrap}   /* nadpis (logo hry je odstraněné kvůli pravidlům EA) */
 /* hlavní nadpis ve stylu loga Sims: bílé písmo, modrý obrys, stín */
 h1{font-family:"Lilita One",var(--display);font-weight:400;font-size:clamp(2.6rem,6vw,4.3rem);line-height:1;margin:0;letter-spacing:.01em;color:#ffffff;-webkit-text-stroke:.09em #1b4f9e;paint-order:stroke fill;text-shadow:0 .06em 0 #123a78,0 .12em .25em rgba(0,0,0,.25);text-wrap:balance}
@@ -1008,6 +1016,8 @@ main{display:flex;flex-direction:column;gap:10px;padding-block:6px 0}
 @media (max-width:700px){
   /* záhlaví menší */
   header{padding-block:22px 16px}
+  .lang-sw{top:-16px}
+  .lang-sw button{padding:5px 10px;min-height:30px}
   .brand{gap:12px;flex-wrap:nowrap}
   h1{font-size:clamp(2rem,10vw,2.6rem)}
   .sub{font-size:.95rem}
@@ -1060,6 +1070,8 @@ main{display:flex;flex-direction:column;gap:10px;padding-block:6px 0}
      (obrázek v pozadí se nastavuje v CSS, blok 4: .hero::before)
      ====================================================================== -->
 <header class="hero"><div class="wrap">
+  <!-- přepínač jazyka CZ / EN (překlad dělá skript „0) PŘEKLAD STRÁNKY“ dole) -->
+  <div class="lang-sw" id="lang-sw" role="group" aria-label="Jazyk / Language" data-notr><button type="button" data-lang="cs" aria-pressed="true" title="Čeština">CZ</button><button type="button" data-lang="en" aria-pressed="false" title="English">EN</button></div>
   <div class="brand">
     <div>
       <h1>Sunset <span>Valley</span></h1>
@@ -1177,6 +1189,266 @@ main{display:flex;flex-direction:column;gap:10px;padding-block:6px 0}
   <p lang="en">This site is not endorsed by or affiliated with Electronic Arts or its licensors. Trademarks are the property of their respective owners.</p>
 </footer>
 
+
+<script>
+/* ==========================================================================
+   0) PŘEKLAD STRÁNKY  ČEŠTINA ⇄ ANGLIČTINA
+   --------------------------------------------------------------------------
+   Stránka je napsaná česky. Když uživatel přepne na EN, tenhle skript projde
+   všechny texty na stránce a podle slovníku EN (níže) je nahradí anglickými.
+   Hlídá i texty, které se objeví později (karta pozemku, výsledky hledání,
+   legenda, 3D model…), takže se přeloží automaticky.
+   ➜ Nový text na stránce = přidej do slovníku EN řádek  'česky':'anglicky',
+   ➜ Volba jazyka se pamatuje v prohlížeči (localStorage).
+   ========================================================================== */
+(function(){
+  /* ---------- slovník: přesný český text → anglický text ---------- */
+  const EN={
+    // záhlaví a menu
+    'Interaktivní mapa města ze hry The Sims 3.':'An interactive map of the town from The Sims 3.',
+    'Svět 2 048 × 2 048 m · 92 pozemků · 16 veřejných budov':'World 2,048 × 2,048 m · 92 lots · 16 public buildings',
+    'Části stránky':'Page sections',
+    'Přepnout jazyk':'Switch language',
+    'Mapa':'Map',
+    'Informace':'About',
+    'Zobrazení ve 3D':'3D view',
+    'Jak mapa vznikla':'How the map was made',
+    'Postup':'Method',
+    // mapa
+    'Klikni na pozemek nebo budovu a zobrazí se, co na něm stojí a kdo tam bydlí.':'Click a lot or a building to see what stands there and who lives there.',
+    'Mapa Sunset Valley':'Map of Sunset Valley',
+    'Hledat':'Search',
+    'Název, adresa, rodina nebo typ…':'Name, address, family or type…',
+    'Hledat pozemek nebo budovu':'Search for a lot or building',
+    'Jen veřejná místa a budovy':'Public places and buildings only',
+    'Otevřít vyhledávání':'Open search',
+    'Zavřít vyhledávání':'Close search',
+    'Mapa, polohy pozemků i náhledy pochází přímo z dat hry. Domácnosti a obyvatelé jsou z uložených dat světa, jak je hra nabízí na začátku nové hry.':'The map, lot positions and previews come straight from the game data. Households and residents are taken from the saved world data, as the game offers them at the start of a new game.',
+    'Přiblížit':'Zoom in',
+    'Oddálit':'Zoom out',
+    'Autorka: Veronika Plisková · Zdroj dat: hra The Sims™ 3, © Electronic Arts Inc. · 2026':'Author: Veronika Plisková · Data source: The Sims™ 3, © Electronic Arts Inc. · 2026',
+    'Vrstvy':'Layers',
+    'Ikony veřejných míst':'Public place icons',
+    'Názvy ulic':'Street names',
+    'Silnice':'Roads',
+    'Pozemky':'Lots',
+    'Budovy':'Buildings',
+    'Podklad':'Basemap',
+    'Mapa (reliéf)':'Map (relief)',
+    'Textura ze hry':'Texture from the game',
+    'Legenda':'Legend',
+    'Rodinný dům s domácností':'Family home with a household',
+    'Rodinný dům bez obyvatel':'Family home without residents',
+    'Veřejné místo a budova':'Public place or building',
+    'Mapa na celou obrazovku':'Full-screen map',
+    'Zmenšit mapu':'Exit full screen',
+    // karta pozemku
+    'Zavřít':'Close',
+    'Adresa':'Address',
+    'Domácnost':'Household',
+    'Obyvatelé':'Residents',
+    'Velikost pozemku':'Lot size',
+    'Plocha':'Area',
+    'Nadmořská výška':'Elevation',
+    'Podlaží':'Floors',
+    'Výška budovy':'Building height',
+    'Zastavěná plocha':'Built-up area',
+    'Náhled pozemku ze hry':'Lot preview from the game',
+    // typy pozemků a budov
+    'Rodinný dům':'Family home',
+    'Rodinný dům s rodinou':'Family home with a household',
+    'Prázdný pozemek':'Empty lot',
+    'Veřejná budova':'Public building',
+    'Veřejné místo':'Public place',
+    'Budova':'Building',
+    // názvy míst
+    'Bazén':'Pool',
+    'Centrální park':'Central Park',
+    'Divadlo':'Theatre',
+    'Firma a redakce novin':'Business office and newspaper',
+    'Galerie umění':'Art Gallery',
+    'Horské jezírko':'Mountain Pond',
+    'Jezírko na kopci':'Hilltop Pond',
+    'Vyhlídkové jezírko':'Scenic Pond',
+    'Jezírko':'Pond',
+    'Jídelna':'Diner',
+    'Knihkupectví':'Bookstore',
+    'Knihovna':'Library',
+    'Lázně':'Day Spa',
+    'Mauzoleum':'Mausoleum',
+    'Nemocnice':'Hospital',
+    'Náměstí: divadlo, obchod s potravinami, knihkupectví':'Town square: theatre, grocery store, bookstore',
+    'Náměstí (divadlo, obchod, knihkupectví)':'Town square (theatre, grocery, bookstore)',
+    'Obchod s potravinami':'Grocery Store',
+    'Pláž':'Beach',
+    'Soukromá pláž':'Private Beach',
+    'Policejní stanice':'Police Station',
+    'Posilovna':'Gym',
+    'Radnice':'City Hall',
+    'Stadion':'Stadium',
+    'Veřejný bazén':'Public Pool',
+    'Vodopád':'Waterfall',
+    'Vojenská základna':'Military Base',
+    'Vědecká laboratoř':'Science Facility',
+    'Úkryt zločinců':'Criminal Hideout',
+    'Škola':'School',
+    'Maják':'Lighthouse',
+    'Raketová rampa':'Rocket launch pad',
+    // popisy míst
+    'Armádní kariéra, letiště a raketová rampa.':'Military career, airfield and rocket launch pad.',
+    'Dům je zařízený, ale nikdo v něm nebydlí.':'The house is furnished, but nobody lives in it.',
+    'Elegantnější restaurace na náměstí.':'A more elegant restaurant on the town square.',
+    'Hrobka na hřbitově, kterou lze prozkoumávat.':'A tomb in the cemetery that can be explored.',
+    'Knihy o dovednostech, romány a recepty.':'Skill books, novels and recipes.',
+    'Masáže a odpočinek pro unavené simíky.':'Massages and relaxation for tired Sims.',
+    'Místo hudební kariéry a večerních představení.':'Home of the music career and evening shows.',
+    'Místo hudební kariéry a večerních představení. Nákup surovin na vaření a prodej vypěstované úrody. Knihy o dovednostech, romány a recepty.':'Home of the music career and evening shows. Buy cooking ingredients and sell your harvest. Skill books, novels and recipes.',
+    'Nákup surovin na vaření a prodej vypěstované úrody.':'Buy cooking ingredients and sell your harvest.',
+    'Pozemek je připravený ke stavbě.':'The lot is ready to build on.',
+    'Pracoviště kariér byznys a novinařina.':'Workplace of the business and journalism careers.',
+    'Pracoviště kariéry profesionálního sportovce a místo zápasů.':'Workplace of the professional sports career and venue for matches.',
+    'Pracoviště kariéry v oblasti práva a pořádku.':'Workplace of the law enforcement career.',
+    'Pracoviště lékařské kariéry, rodí se tu i miminka.':'Workplace of the medical career; babies are born here too.',
+    'Pracoviště vědecké kariéry.':'Workplace of the science career.',
+    'Restaurace, kde začíná kulinářská kariéra.':'A restaurant where the culinary career begins.',
+    'Sem chodí děti a dospívající simíci do školy.':'Children and teen Sims go to school here.',
+    'Sídlo městské správy. Pracují tu simíci v kariéře politika.':'Seat of the town government. Sims in the political career work here.',
+    'V domě na začátku hry nikdo nebydlí.':'Nobody lives in the house at the start of the game.',
+    'Základna kriminální kariéry.':'Base of the criminal career.',
+    'Maják na skalnatém ostrůvku u západního pobřeží.':'A lighthouse on a rocky islet off the west coast.',
+    'Raketová rampa s hangárem u vojenské základny.':'A rocket launch pad with a hangar next to the military base.',
+    // informace
+    'Sunset Valley je výchozí město hry The Sims 3. Leží v údolí mezi mořskou zátokou a horami. Uprostřed je centrum s radnicí a dalšími veřejnými budovami, kolem něj čtvrti rodinných domů, na pobřeží pláže a na okraji města vojenská základna.':'Sunset Valley is the default town of The Sims 3. It lies in a valley between a sea bay and the mountains. In the middle is the town centre with the city hall and other public buildings, surrounded by neighbourhoods of family homes, with beaches along the coast and a military base on the edge of town.',
+    'Rozloha světa':'World size',
+    'Pozemků':'Lots',
+    'Rodinných domů':'Family homes',
+    'Veřejných míst a budov':'Public places and buildings',
+    'Domácností':'Households',
+    'Obyvatel':'Residents',
+    'Nejvyšší bod nad mořem':'Highest point above sea level',
+    'Plochy pod hladinou moře':'Area below sea level',
+    'Skupina simíků':'A group of Sims',
+    // 3D
+    'Celé údolí v prostoru: terén z výškové mapy hry, velké budovy a parcely s domy. Na budovu nebo pozemek můžeš kliknout.':'The whole valley in 3D: terrain from the game’s height map, large buildings and lots with houses. You can click on a building or a lot.',
+    '3D na celou obrazovku':'Full-screen 3D',
+    'Zmenšit 3D zobrazení':'Exit full-screen 3D',
+    'Prohlížeč 3D modelu':'3D model viewer',
+    'Načte se zhruba 30 MB dat. Pak můžeš modelem otáčet, přibližovat ho a posouvat.':'About 30 MB of data will be loaded. Then you can rotate, zoom and pan the model.',
+    'Spustit 3D model':'Launch the 3D model',
+    'Načítám knihovnu pro 3D…':'Loading the 3D library…',
+    'Knihovnu pro 3D se nepodařilo načíst. Zkontroluj připojení a obnov stránku.':'The 3D library could not be loaded. Check your connection and reload the page.',
+    'Načítám terén…':'Loading terrain…',
+    'Prázdné pozemky':'Empty lots',
+    'Rodinné domy':'Family homes',
+    'Veřejné budovy':'Public buildings',
+    'Veřejná místa':'Public places',
+    'Moře':'Sea',
+    'Výchozí pohled':'Reset view',
+    'Jeden prst: otáčení · dva prsty: přiblížení a posun':'One finger: rotate · two fingers: zoom and pan',
+    'Tažení: otáčení · kolečko: přiblížení · pravé tlačítko: posun':'Drag: rotate · wheel: zoom · right button: pan',
+    // jak mapa vznikla
+    'Data ze hry':'Data from the game',
+    'Z herních souborů světa (balíčky DBPF) byla vytažena výšková mapa, textury terénu, silnice, pozemky s jejich údaji a 3D modely budov.':'The height map, terrain textures, roads, lots with their attributes and 3D models of buildings were taken from the game’s world files (DBPF packages).',
+    'Digitální model terénu':'Digital terrain model',
+    'Výšková mapa byla převedena na DEM v metrech pro svět 2 048 × 2 048 m. Hladina moře leží ve výšce 28,07 m.':'The height map was converted into a DEM in metres for the 2,048 × 2,048 m world. Sea level lies at 28.07 m.',
+    'Vrstvy v ArcGIS Pro':'Layers in ArcGIS Pro',
+    'Pozemky, budovy, silnice, moře a stromy vznikly jako samostatné vrstvy s atributy, například název, typ, domácnost a rozměry.':'Lots, buildings, roads, sea and trees were created as separate layers with attributes such as name, type, household and dimensions.',
+    'Webová mapa a 3D':'Web map and 3D',
+    '2D mapa je postavená v knihovně Leaflet, 3D model terénu a budov v three.js. Náhledy pozemků a portréty obyvatel pochází přímo ze hry.':'The 2D map is built with the Leaflet library, the 3D model of the terrain and buildings with three.js. Lot previews and resident portraits come straight from the game.',
+    // patička
+    'Autorka:':'Author:',
+    'Zdroj dat:':'Data source:',
+    'hra The Sims™ 3 (Electronic Arts Inc.)':'the game The Sims™ 3 (Electronic Arts Inc.)',
+    'Nekomerční studentský projekt. The Sims™ 3 © Electronic Arts Inc. The Sims a související loga jsou ochranné známky společnosti Electronic Arts Inc. a jejích poskytovatelů licencí. Tento web není podporován společností EA ani jejími poskytovateli licencí a není s nimi nijak spojen.':'Non-commercial student project. The Sims™ 3 © Electronic Arts Inc. The Sims and related logos are trademarks of Electronic Arts Inc. and its licensors. This site is not endorsed by or affiliated with Electronic Arts or its licensors.'
+  };
+
+  /* ---------- texty s proměnnou částí (čísla, jména) ---------- */
+  const NUM=/^(\d{1,3}(?:[\s  ]\d{3})*)(?:,(\d+))?( m²| m| %)$/;   // česky zapsané číslo s jednotkou
+  const EN_RX=[
+    [/^Nalezeno: (\d+)$/,'Found: $1'],
+    [/^Všechny pozemky: (\d+)$/,'All lots: $1'],
+    [/^(\d+) × (\d+) polí$/,'$1 × $2 tiles'],
+    [/^domácnost (.+)$/,'household $1'],
+    [/^Dům „(.+)“$/,'$1 House'],
+    [/^Načítám budovy a parcely… (\d+) \/ (\d+)$/,'Loading buildings and lots… $1 / $2'],
+    [/^Model se nepodařilo načíst: (.*)$/,'The model could not be loaded: $1'],
+    [NUM,(m,a,b,u)=>a.replace(/[\s  ]/g,',')+(b?'.'+b:'')+(u===' %'?'%':u)]
+  ];
+  // přeloží jeden text do angličtiny; když ho nezná, vrátí null
+  function en(k){
+    if(Object.prototype.hasOwnProperty.call(EN,k)) return EN[k];
+    for(const [rx,rep] of EN_RX) if(rx.test(k)) return k.replace(rx,rep);
+    if(k.includes(' · ')){                       // „13 Skyborough Blvd · Rodinný dům · domácnost Goth“
+      let any=false; const out=k.split(' · ').map(s=>{const t=en(s); if(t!==null){any=true;return t;} return s;}).join(' · ');
+      return any?out:null;
+    }
+    return null;
+  }
+
+  /* ---------- zvolený jazyk ---------- */
+  let LANG='cs';
+  try{
+    const u=new URLSearchParams(location.search).get('lang');
+    const saved=localStorage.getItem('sv-lang');
+    LANG=(u==='en'||u==='cs')?u:(saved||((navigator.language||'cs').toLowerCase().match(/^(cs|sk)/)?'cs':'en'));
+  }catch(e){}
+
+  // text v aktuálním jazyce (zachová mezery okolo)
+  function tr(s){
+    if(LANG!=='en') return s;
+    const k=s.trim(); if(!k) return s;
+    const t=en(k); return t===null?s:s.replace(k,t);
+  }
+
+  /* ---------- přepisování textů na stránce ---------- */
+  const ORIG=new WeakMap();                      // uzel → {cs: původní český text, out: co jsme tam napsali}
+  const ATTRS=['title','aria-label','placeholder','alt'];
+  const skip=n=>{const p=n.parentElement; return !p||p.closest('script,style,textarea,svg,[data-notr]');};
+  function doText(n){
+    if(skip(n)) return;
+    const cur=n.nodeValue; let r=ORIG.get(n);
+    if(!r||cur!==r.out){ r={cs:cur}; ORIG.set(n,r); }   // nový nebo skriptem změněný text
+    r.out=tr(r.cs); if(cur!==r.out) n.nodeValue=r.out;
+  }
+  function doAttr(el,a){
+    if(!el.hasAttribute(a)||el.closest('[data-notr]')) return;
+    let m=ORIG.get(el); if(!m){m={};ORIG.set(el,m);}
+    const cur=el.getAttribute(a); let r=m[a];
+    if(!r||cur!==r.out){ r={cs:cur}; m[a]=r; }
+    r.out=tr(r.cs); if(cur!==r.out) el.setAttribute(a,r.out);
+  }
+  function doTree(root){
+    if(root.nodeType===3){doText(root);return;}
+    if(root.nodeType!==1) return;
+    ATTRS.forEach(a=>doAttr(root,a));
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n;
+    while((n=w.nextNode())) doText(n);
+    root.querySelectorAll('[title],[aria-label],[placeholder],[alt]').forEach(el=>ATTRS.forEach(a=>doAttr(el,a)));
+  }
+  new MutationObserver(list=>{
+    for(const m of list){
+      if(m.type==='childList') m.addedNodes.forEach(doTree);
+      else if(m.type==='characterData') doText(m.target);
+      else if(m.type==='attributes') doAttr(m.target,m.attributeName);
+    }
+  }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+
+  /* ---------- přepínač CZ / EN v záhlaví ---------- */
+  const sw=document.getElementById('lang-sw');
+  function setLang(l){
+    LANG=l;
+    try{localStorage.setItem('sv-lang',l);}catch(e){}
+    document.documentElement.lang=l;
+    sw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+    doTree(document.body);
+  }
+  sw.addEventListener('click',e=>{const b=e.target.closest('button[data-lang]'); if(b&&b.dataset.lang!==LANG) setLang(b.dataset.lang);});
+  setLang(LANG);
+
+  // pro vyhledávání: aby šlo hledat i anglickými slovy (např. „school“)
+  window.SVen=s=>(s&&en(String(s).trim()))||'';
+})();
+</script>
 
 <!-- knihovna Leaflet (2D mapa) a data pozemků a budov (vytvoří proměnnou window.SV_DATA) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -1526,7 +1798,7 @@ main{display:flex;flex-direction:column;gap:10px;padding-block:6px 0}
         pub:p.typ==='Veřejná budova'||p.typ==='Veřejné místo',                           // pro filtr „Jen veřejná místa“
         t:title(p),                                                                        // název ve výsledcích
         sub:[p.adresa,p.typ,p.rodina?'domácnost '+p.rodina:null].filter(Boolean).join(' · '),       // šedý řádek pod názvem
-        key:norm([title(p),p.adresa,p.typ,p.rodina,p.clenove,p.popis].join(' ')),                  // v čem se hledá
+        key:norm([title(p),p.adresa,p.typ,p.rodina,p.clenove,p.popis,SVen(title(p)),SVen(p.typ),SVen(p.popis)].join(' ')),   // česky i anglicky                  // v čem se hledá
         l                                                                                  // odkaz na vrstvu (pro přiblížení)
       });
     });
